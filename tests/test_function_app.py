@@ -10,9 +10,11 @@ def test_entrypoint_uses_one_client(monkeypatch):
     monkeypatch.setenv("CURRENT_RESOURCE_GROUP", "home")
     monkeypatch.setenv("TAG_KEY", "keep")
     monkeypatch.setenv("TAG_VALUE", "true")
-    with patch.object(function_app, "DefaultAzureCredential") as cred, patch.object(
-        function_app, "ResourceManagementClient"
-    ) as client_cls, patch.object(function_app, "NukeResourceGroup") as nuke_cls:
+    with (
+        patch.object(function_app, "DefaultAzureCredential") as cred,
+        patch.object(function_app, "ResourceManagementClient") as client_cls,
+        patch.object(function_app, "NukeResourceGroup") as nuke_cls,
+    ):
         function_app.schedulernuke.build().get_user_function()(
             MagicMock(past_due=False)
         )
@@ -29,9 +31,11 @@ def test_entrypoint_without_exclude_tags(monkeypatch):
     monkeypatch.setenv("CURRENT_RESOURCE_GROUP", "home")
     monkeypatch.delenv("TAG_KEY", raising=False)
     monkeypatch.delenv("TAG_VALUE", raising=False)
-    with patch.object(function_app, "DefaultAzureCredential"), patch.object(
-        function_app, "ResourceManagementClient"
-    ), patch.object(function_app, "NukeResourceGroup") as nuke_cls:
+    with (
+        patch.object(function_app, "DefaultAzureCredential"),
+        patch.object(function_app, "ResourceManagementClient"),
+        patch.object(function_app, "NukeResourceGroup") as nuke_cls,
+    ):
         function_app.schedulernuke.build().get_user_function()(
             MagicMock(past_due=False)
         )

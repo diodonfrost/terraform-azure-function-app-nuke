@@ -24,10 +24,13 @@ def schedulernuke(timer: func.TimerRequest) -> None:
     if timer.past_due:
         logging.warning("The timer is past due")
 
-    with DefaultAzureCredential() as credential, ResourceManagementClient(
-        credential=credential,
-        subscription_id=os.environ["CURRENT_SUBSCRIPTION_ID"],
-    ) as resource_client:
+    with (
+        DefaultAzureCredential() as credential,
+        ResourceManagementClient(
+            credential=credential,
+            subscription_id=os.environ["CURRENT_SUBSCRIPTION_ID"],
+        ) as resource_client,
+    ):
         NukeResourceGroup(resource_client).nuke(
             tag_key=os.environ.get("TAG_KEY") or None,
             tag_value=os.environ.get("TAG_VALUE", ""),
