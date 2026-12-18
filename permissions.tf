@@ -7,7 +7,6 @@ resource "azurerm_role_definition" "this" {
     actions = [
       "Microsoft.Resources/subscriptions/resourceGroups/delete",
       "Microsoft.Resources/subscriptions/resourceGroups/read",
-      "Microsoft.Storage/storageAccounts/blobServices/containers/write"
     ]
     not_actions = []
   }
