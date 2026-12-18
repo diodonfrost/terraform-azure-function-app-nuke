@@ -7,7 +7,7 @@ terraform {
     }
     archive = {
       source  = "hashicorp/archive"
-      version = "2.7.1"
+      version = ">= 2.7.0, < 3.0.0"
     }
     random = {
       source  = "hashicorp/random"
