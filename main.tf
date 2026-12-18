@@ -18,6 +18,15 @@ resource "archive_file" "this" {
   type        = "zip"
   source_dir  = "${path.module}/functions/"
   output_path = "${path.module}/functions.zip"
+
+  # Keep local artifacts out of the package: they would change its hash and
+  # replace the function app. archive_file does not read .funcignore.
+  excludes = [
+    "**/__pycache__/**",
+    "**/*.pyc",
+    ".venv/**",
+    "local.settings.json",
+  ]
 }
 
 resource "terraform_data" "replacement" {
