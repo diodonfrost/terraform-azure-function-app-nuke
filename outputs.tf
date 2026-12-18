@@ -32,3 +32,13 @@ output "function_app_name" {
   description = "The name of the function app"
   value       = azurerm_linux_function_app.this.name
 }
+
+output "diagnostic_settings_name" {
+  description = "The name of the diagnostic setting, or null when diagnostic settings are disabled"
+  value       = try(azurerm_monitor_diagnostic_setting.this[0].name, null)
+}
+
+output "diagnostic_settings_target_resource_id" {
+  description = "The ID of the resource monitored by the diagnostic setting, or null when diagnostic settings are disabled"
+  value       = try(azurerm_monitor_diagnostic_setting.this[0].target_resource_id, null)
+}
