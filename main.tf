@@ -38,7 +38,6 @@ resource "azurerm_linux_function_app" "this" {
 
   site_config {
     application_insights_connection_string = var.application_insights != null ? var.application_insights.connection_string : null
-    application_insights_key               = var.application_insights != null ? var.application_insights.instrumentation_key : null
     application_stack {
       python_version = var.python_version
     }

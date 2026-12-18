@@ -32,12 +32,17 @@ variable "python_version" {
 }
 
 variable "application_insights" {
-  description = "Configuration for using an existing external Application Insights."
+  description = <<-EOT
+    Configuration for using an existing external Application Insights.
+    Only the connection string is used: instrumentation_key is deprecated and ignored,
+    because Application Insights instrumentation key ingestion is retired.
+  EOT
   type = object({
     connection_string   = string
-    instrumentation_key = string
+    instrumentation_key = optional(string)
   })
-  default = null
+  default   = null
+  sensitive = true
 }
 
 variable "scheduler_ncrontab_expression" {
