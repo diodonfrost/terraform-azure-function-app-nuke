@@ -51,6 +51,12 @@ module "azure-function-app-nuke" {
 }
 ```
 
+## OpenTofu
+
+The module supports OpenTofu >= 1.8. OpenTofu loads `versions.tofu` instead of `versions.tf`,
+so both files must declare the same `required_providers`: change them together. A pre-commit
+hook (`scripts/check-versions-tofu.sh`) fails when they drift apart.
+
 ## Examples
 
 *   [main](https://github.com/diodonfrost/terraform-azure-function-app-nuke/tree/master/examples/main) - Create an Azure Function that will delete all resource groups from the current subscription except those with the tag {"to_nuke": "false"}.

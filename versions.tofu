@@ -1,5 +1,5 @@
 # OpenTofu >= 1.8 loads this file instead of versions.tf, so it must declare the
-# same required_providers. CI checks that both files stay in sync.
+# same required_providers. A pre-commit hook checks that both files stay in sync.
 terraform {
   required_version = ">= 1.8"
   required_providers {

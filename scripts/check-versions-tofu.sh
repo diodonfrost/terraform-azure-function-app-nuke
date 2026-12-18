@@ -3,8 +3,10 @@
 # declare the same providers: only required_version may differ.
 set -euo pipefail
 
+# Drop comments, blank lines and required_version, then normalise spaces.
 strip() {
-  grep -vE '^[[:space:]]*(#|required_version[[:space:]]*=)' "$1"
+  sed -E -e 's/[[:space:]]*(#|\/\/).*$//' -e '/^[[:space:]]*required_version[[:space:]]*=/d' \
+    -e '/^[[:space:]]*$/d' -e 's/[[:space:]]+/ /g' "$1"
 }
 
 if ! diff -u <(strip versions.tf) <(strip versions.tofu); then
