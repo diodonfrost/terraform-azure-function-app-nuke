@@ -3,7 +3,6 @@
 from typing import List
 
 from azure.core.exceptions import AzureError
-from azure.identity import DefaultAzureCredential
 from azure.mgmt.resource import ResourceManagementClient
 
 from .filter_rg_by_tags import FilterResourceGroupsByTags
@@ -12,12 +11,10 @@ from .filter_rg_by_tags import FilterResourceGroupsByTags
 class NukeResourceGroup:
     """Abstract resource group nuke in a class."""
 
-    def __init__(self, subscription_id: str) -> None:
-        """Initialize Azure client."""
-        self.resource_client = ResourceManagementClient(
-            credential=DefaultAzureCredential(), subscription_id=subscription_id
-        )
-        self.mgmt = FilterResourceGroupsByTags(subscription_id=subscription_id)
+    def __init__(self, resource_client: ResourceManagementClient) -> None:
+        """Store the Azure resource management client."""
+        self.resource_client = resource_client
+        self.mgmt = FilterResourceGroupsByTags(resource_client)
 
     def nuke(self, tag_key: str, tag_value: str, exclude_rg: List[str]) -> None:
         """Destroy target resource groups in the current subscription.
