@@ -29,7 +29,7 @@ def schedulernuke(timer: func.TimerRequest) -> None:
         subscription_id=os.environ["CURRENT_SUBSCRIPTION_ID"],
     ) as resource_client:
         NukeResourceGroup(resource_client).nuke(
-            tag_key=os.environ["TAG_KEY"],
-            tag_value=os.environ["TAG_VALUE"],
+            tag_key=os.environ.get("TAG_KEY") or None,
+            tag_value=os.environ.get("TAG_VALUE", ""),
             exclude_rg=[os.environ["CURRENT_RESOURCE_GROUP"]],
         )

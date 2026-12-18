@@ -63,3 +63,13 @@ def test_excluded_resource_group_name_is_case_insensitive(resource_client):
         "keep", "true", exclude_rg=["my-home-rg"]
     )
     assert deleted(resource_client) == []
+
+
+def test_no_exclude_tag_deletes_all_but_excluded(resource_client):
+    resource_client.resource_groups.list.return_value = [
+        make_rg("home"),
+        make_rg("tagged", {"keep": "true"}),
+        make_rg("untagged"),
+    ]
+    NukeResourceGroup(resource_client).nuke(None, "", exclude_rg=["home"])
+    assert deleted(resource_client) == ["tagged", "untagged"]

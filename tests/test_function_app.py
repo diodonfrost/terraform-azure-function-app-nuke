@@ -22,3 +22,19 @@ def test_entrypoint_uses_one_client(monkeypatch):
     nuke_cls.return_value.nuke.assert_called_once_with(
         tag_key="keep", tag_value="true", exclude_rg=["home"]
     )
+
+
+def test_entrypoint_without_exclude_tags(monkeypatch):
+    monkeypatch.setenv("CURRENT_SUBSCRIPTION_ID", "sub-id")
+    monkeypatch.setenv("CURRENT_RESOURCE_GROUP", "home")
+    monkeypatch.delenv("TAG_KEY", raising=False)
+    monkeypatch.delenv("TAG_VALUE", raising=False)
+    with patch.object(function_app, "DefaultAzureCredential"), patch.object(
+        function_app, "ResourceManagementClient"
+    ), patch.object(function_app, "NukeResourceGroup") as nuke_cls:
+        function_app.schedulernuke.build().get_user_function()(
+            MagicMock(past_due=False)
+        )
+    nuke_cls.return_value.nuke.assert_called_once_with(
+        tag_key=None, tag_value="", exclude_rg=["home"]
+    )

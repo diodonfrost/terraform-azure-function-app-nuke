@@ -1,6 +1,6 @@
 """Module deleting all Azure resource groups."""
 
-from typing import List
+from typing import List, Optional
 
 from azure.core.exceptions import AzureError
 from azure.mgmt.resource import ResourceManagementClient
@@ -16,11 +16,14 @@ class NukeResourceGroup:
         self.resource_client = resource_client
         self.mgmt = FilterResourceGroupsByTags(resource_client)
 
-    def nuke(self, tag_key: str, tag_value: str, exclude_rg: List[str]) -> None:
+    def nuke(
+        self, tag_key: Optional[str], tag_value: str, exclude_rg: List[str]
+    ) -> None:
         """Destroy target resource groups in the current subscription.
 
         :param str tag_key:
-            The key of the tag that you want to filter by.
+            The key of the tag that you want to filter by. When empty, only
+            the resource groups in exclude_rg are kept.
         :param str tag_value:
             The value of the tag that you want to filter by.
         :param List[str] exclude_rg:

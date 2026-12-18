@@ -46,16 +46,20 @@ resource "azurerm_linux_function_app" "this" {
     }
   }
 
-  app_settings = {
-    SCM_DO_BUILD_DURING_DEPLOYMENT = true
-    ENABLE_ORYX_BUILD              = true
-    FUNCTIONS_WORKER_RUNTIME       = "python"
-    ScheduleAppSetting             = var.scheduler_ncrontab_expression
-    CURRENT_SUBSCRIPTION_ID        = data.azurerm_subscription.current.subscription_id
-    CURRENT_RESOURCE_GROUP         = var.resource_group_name
-    TAG_KEY                        = var.exclude_tags["key"]
-    TAG_VALUE                      = var.exclude_tags["value"]
-  }
+  app_settings = merge(
+    {
+      SCM_DO_BUILD_DURING_DEPLOYMENT = true
+      ENABLE_ORYX_BUILD              = true
+      FUNCTIONS_WORKER_RUNTIME       = "python"
+      ScheduleAppSetting             = var.scheduler_ncrontab_expression
+      CURRENT_SUBSCRIPTION_ID        = data.azurerm_subscription.current.subscription_id
+      CURRENT_RESOURCE_GROUP         = var.resource_group_name
+    },
+    var.exclude_tags == null ? {} : {
+      TAG_KEY   = var.exclude_tags.key
+      TAG_VALUE = var.exclude_tags.value
+    },
+  )
 
   identity {
     type = "SystemAssigned"

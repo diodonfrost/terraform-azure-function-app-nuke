@@ -56,8 +56,13 @@ variable "exclude_tags" {
     key   = string
     value = string
   })
-  description = "Exclude resources with these tags"
+  description = "Exclude resource groups with this tag. The tag key is case-insensitive and the value is case-sensitive, as in Azure. When null, every resource group except the function's own is deleted."
   default     = null
+
+  validation {
+    condition     = var.exclude_tags == null || try(length(trimspace(var.exclude_tags.key)) > 0, false)
+    error_message = "exclude_tags.key must not be empty."
+  }
 }
 
 variable "diagnostic_settings" {
