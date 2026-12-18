@@ -12,6 +12,14 @@
 * **outputs:** add resource_group_name output ([fb1f321](https://github.com/diodonfrost/terraform-azure-function-app-nuke/commit/fb1f3216066db539bf55ddd905cc80d1b5e37364))
 * **providers:** upgrade to AzureRM provider v4.x ([a7a627a](https://github.com/diodonfrost/terraform-azure-function-app-nuke/commit/a7a627a51a759b58c12341ae2d4101f5d2939dfa))
 
+
+### BREAKING CHANGES
+
+* **providers:** the module now requires the AzureRM provider `>= 4.0.0, < 5.0` ([a7a627a](https://github.com/diodonfrost/terraform-azure-function-app-nuke/commit/a7a627a51a759b58c12341ae2d4101f5d2939dfa))
+* **application_insights:** the module no longer creates an Application Insights resource and its outputs are removed. Pass the connection string of an existing instance through the `application_insights` variable ([9e6c02a](https://github.com/diodonfrost/terraform-azure-function-app-nuke/commit/9e6c02a67347af775be26960f5c1e9772ad07ca2))
+
+
+
 ## [1.1.1](https://github.com/diodonfrost/terraform-azure-function-app-nuke/compare/v1.1.0...v1.1.1) (2025-08-25)
 
 
@@ -42,6 +50,11 @@
 ### Features
 
 * **terraform:** refactor application insights configuration ([bff4afd](https://github.com/diodonfrost/terraform-azure-function-app-nuke/commit/bff4afd469cec0e6cf110b603a8bc021ef4f73e3))
+
+
+### BREAKING CHANGES
+
+* **terraform:** the `enable_application_insights` boolean variable is replaced by the `application_insights` object ([bff4afd](https://github.com/diodonfrost/terraform-azure-function-app-nuke/commit/bff4afd469cec0e6cf110b603a8bc021ef4f73e3))
 
 # [0.10.0](https://github.com/diodonfrost/terraform-azure-function-app-nuke/compare/v0.9.0...v0.10.0) (2023-09-17)
 
