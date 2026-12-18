@@ -60,8 +60,11 @@ variable "exclude_tags" {
   default     = null
 
   validation {
-    condition     = var.exclude_tags == null || try(length(trimspace(var.exclude_tags.key)) > 0, false)
-    error_message = "exclude_tags.key must not be empty."
+    condition = var.exclude_tags == null || try(
+      length(trimspace(var.exclude_tags.key)) > 0 && var.exclude_tags.key == trimspace(var.exclude_tags.key) && var.exclude_tags.value != null,
+      false
+    )
+    error_message = "exclude_tags.key must not be empty or have leading or trailing spaces, and exclude_tags.value must not be null."
   }
 }
 
