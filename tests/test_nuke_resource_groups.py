@@ -1,6 +1,6 @@
 """Unit tests for the resource group nuke logic."""
 
-from conftest import make_rg
+from helpers import make_rg
 
 from schedulernuke.nuke_resource_groups import NukeResourceGroup
 

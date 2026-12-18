@@ -42,3 +42,13 @@ def test_entrypoint_without_exclude_tags(monkeypatch):
     nuke_cls.return_value.nuke.assert_called_once_with(
         tag_key=None, tag_value="", exclude_rg=["home"]
     )
+
+
+def test_timer_binding_metadata():
+    functions = function_app.app.get_functions()
+    assert [f.get_function_name() for f in functions] == ["schedulernuke"]
+    (binding,) = functions[0].get_bindings()
+    assert binding.type == "timerTrigger"
+    assert binding.schedule == "%ScheduleAppSetting%"
+    assert binding.use_monitor is True
+    assert binding.run_on_startup is False
