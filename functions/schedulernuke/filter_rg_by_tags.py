@@ -1,8 +1,20 @@
 """Filter Azure resource groups with tags."""
 
-from typing import Iterator
+from typing import Dict, Iterator, Optional
 
 from azure.mgmt.resource import ResourceManagementClient
+
+
+def has_tag(tags: Optional[Dict[str, str]], tag_key: str, tag_value: str) -> bool:
+    """Check whether the tags contain the given key/value pair.
+
+    Azure treats tag names as case-insensitive and tag values as
+    case-sensitive, so the key is compared without case and the value as is.
+    """
+    if not tags:
+        return False
+    tag_key = tag_key.casefold()
+    return any(k.casefold() == tag_key and v == tag_value for k, v in tags.items())
 
 
 class FilterResourceGroupsByTags:
@@ -22,7 +34,6 @@ class FilterResourceGroupsByTags:
         :yield Iterator[str]:
             The names of the resource groups without the tag.
         """
-        exclude_tag = {tag_key: tag_value}
         for rg in self.resource_client.resource_groups.list():
-            if rg.tags is None or not exclude_tag.items() <= rg.tags.items():
+            if not has_tag(rg.tags, tag_key, tag_value):
                 yield rg.name

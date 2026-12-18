@@ -26,9 +26,11 @@ class NukeResourceGroup:
         :param List[str] exclude_rg:
             The list of resource groups to exclude from deletion.
         """
+        # Azure resource group names are case-insensitive.
+        excluded = {name.casefold() for name in exclude_rg}
         for rg_name in self.mgmt.get_rg_name(tag_key, tag_value):
             print(f"Found resource group: {rg_name}")
-            if rg_name in exclude_rg:
+            if rg_name.casefold() in excluded:
                 print(f"Skipping resource group: {rg_name}")
             else:
                 try:

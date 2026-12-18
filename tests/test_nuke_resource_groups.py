@@ -38,3 +38,28 @@ def test_wrong_tag_value_is_deleted(resource_client):
     ]
     NukeResourceGroup(resource_client).nuke("keep", "true", exclude_rg=[])
     assert deleted(resource_client) == ["rg"]
+
+
+def test_tag_key_is_case_insensitive(resource_client):
+    resource_client.resource_groups.list.return_value = [
+        make_rg("upper-key", {"KEEP": "true"}),
+        make_rg("mixed-key", {"Keep": "true"}),
+    ]
+    NukeResourceGroup(resource_client).nuke("keep", "true", exclude_rg=[])
+    assert deleted(resource_client) == []
+
+
+def test_tag_value_is_case_sensitive(resource_client):
+    resource_client.resource_groups.list.return_value = [
+        make_rg("rg", {"keep": "True"})
+    ]
+    NukeResourceGroup(resource_client).nuke("keep", "true", exclude_rg=[])
+    assert deleted(resource_client) == ["rg"]
+
+
+def test_excluded_resource_group_name_is_case_insensitive(resource_client):
+    resource_client.resource_groups.list.return_value = [make_rg("My-Home-RG")]
+    NukeResourceGroup(resource_client).nuke(
+        "keep", "true", exclude_rg=["my-home-rg"]
+    )
+    assert deleted(resource_client) == []
