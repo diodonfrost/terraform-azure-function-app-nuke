@@ -90,3 +90,37 @@ def test_listing_failure_propagates(resource_client):
     resource_client.resource_groups.list.side_effect = HttpResponseError("403")
     with pytest.raises(HttpResponseError):
         NukeResourceGroup(resource_client).nuke(None, "", exclude_rg=[])
+
+
+def test_polling_failure_in_wait_is_reported(resource_client):
+    resource_client.resource_groups.list.return_value = [
+        make_rg("broken"),
+        make_rg("ok"),
+    ]
+    broken = poller()
+    broken.wait.side_effect = HttpResponseError("polling failed")
+    ok = poller()
+    resource_client.resource_groups.begin_delete.side_effect = [broken, ok]
+    with pytest.raises(ResourceGroupDeletionError) as exc:
+        NukeResourceGroup(resource_client).nuke(None, "", exclude_rg=[])
+    assert list(exc.value.failures) == ["broken"]
+    ok.result.assert_called_once()
+
+
+def test_wait_deadline_is_shared_and_counted_from_the_start(
+    resource_client, monkeypatch
+):
+    clock = iter([100.0, 130.0, 170.0])
+    monkeypatch.setattr(
+        "schedulernuke.nuke_resource_groups.time.monotonic", lambda: next(clock)
+    )
+    resource_client.resource_groups.list.return_value = [
+        make_rg("first"),
+        make_rg("second"),
+    ]
+    first, second = poller(), poller()
+    resource_client.resource_groups.begin_delete.side_effect = [first, second]
+    NukeResourceGroup(resource_client).nuke(None, "", exclude_rg=[], wait_timeout=60)
+    # Deadline = 100 + 60. The first wait starts at 130, the second at 170.
+    first.wait.assert_called_once_with(timeout=30.0)
+    second.wait.assert_called_once_with(timeout=0.0)

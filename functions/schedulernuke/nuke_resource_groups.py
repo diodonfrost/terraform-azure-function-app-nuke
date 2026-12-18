@@ -11,10 +11,10 @@ from .filter_rg_by_tags import FilterResourceGroupsByTags
 
 logger = logging.getLogger(__name__)
 
-# Time to wait for the deletions to finish before the invocation ends, in
-# seconds. It must stay below the function timeout (5 minutes by default on
-# the Consumption plan). Deletions still running afterwards go on in Azure.
-DEFAULT_WAIT_TIMEOUT = 180
+# Maximum time, in seconds and counted from the start of the run, to wait for
+# the deletions to finish. It must stay well below functionTimeout in
+# host.json (10 minutes). Deletions still running afterwards go on in Azure.
+DEFAULT_WAIT_TIMEOUT = 240
 
 
 class ResourceGroupDeletionError(Exception):
@@ -45,8 +45,8 @@ class NukeResourceGroup:
         """Destroy target resource groups in the current subscription.
 
         Every deletion is requested even if some of them fail. The deletions
-        are then awaited for up to wait_timeout seconds, so that errors
-        raised asynchronously by Azure are reported too.
+        are then awaited until wait_timeout seconds after the start of the
+        run, so that errors raised asynchronously by Azure are reported too.
 
         :param str tag_key:
             The key of the tag that you want to filter by. When empty, only
@@ -56,10 +56,12 @@ class NukeResourceGroup:
         :param List[str] exclude_rg:
             The list of resource groups to exclude from deletion.
         :param float wait_timeout:
-            How long to wait for the deletions to finish, in seconds.
+            How long the run may wait for the deletions to finish, in seconds,
+            counted from the start of the run.
         :raises ResourceGroupDeletionError:
             If at least one resource group could not be deleted.
         """
+        deadline = time.monotonic() + wait_timeout
         # Azure resource group names are case-insensitive.
         excluded = {name.casefold() for name in exclude_rg}
         pollers: Dict[str, LROPoller] = {}
@@ -80,7 +82,7 @@ class NukeResourceGroup:
                 logger.error("Failed to delete resource group %s: %s", rg_name, err)
                 failures[rg_name] = err
 
-        self._wait_for_deletions(pollers, failures, wait_timeout)
+        self._wait_for_deletions(pollers, failures, deadline)
 
         if failures:
             raise ResourceGroupDeletionError(failures)
@@ -89,10 +91,9 @@ class NukeResourceGroup:
     def _wait_for_deletions(
         pollers: Dict[str, LROPoller],
         failures: Dict[str, Exception],
-        wait_timeout: float,
+        deadline: float,
     ) -> None:
-        """Wait for the deletions and record the ones that failed."""
-        deadline = time.monotonic() + wait_timeout
+        """Wait for the deletions until the deadline and record failures."""
         for rg_name, poller in pollers.items():
             try:
                 poller.wait(timeout=max(0.0, deadline - time.monotonic()))

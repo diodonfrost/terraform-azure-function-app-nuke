@@ -2,7 +2,10 @@
 
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 import function_app
+from schedulernuke.nuke_resource_groups import ResourceGroupDeletionError
 
 
 def test_entrypoint_uses_one_client(monkeypatch):
@@ -52,3 +55,19 @@ def test_timer_binding_metadata():
     assert binding.schedule == "%ScheduleAppSetting%"
     assert binding.use_monitor is True
     assert binding.run_on_startup is False
+
+
+def test_entrypoint_propagates_deletion_errors(monkeypatch):
+    monkeypatch.setenv("CURRENT_SUBSCRIPTION_ID", "sub-id")
+    monkeypatch.setenv("CURRENT_RESOURCE_GROUP", "home")
+    error = ResourceGroupDeletionError({"locked": Exception("ScopeLocked")})
+    with (
+        patch.object(function_app, "DefaultAzureCredential"),
+        patch.object(function_app, "ResourceManagementClient"),
+        patch.object(function_app, "NukeResourceGroup") as nuke_cls,
+    ):
+        nuke_cls.return_value.nuke.side_effect = error
+        with pytest.raises(ResourceGroupDeletionError):
+            function_app.schedulernuke.build().get_user_function()(
+                MagicMock(past_due=False)
+            )
