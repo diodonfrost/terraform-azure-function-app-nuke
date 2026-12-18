@@ -16,3 +16,6 @@ __pycache__
 # IDE files
 .vscode
 .idea
+
+# Test logs
+invoke_function.log

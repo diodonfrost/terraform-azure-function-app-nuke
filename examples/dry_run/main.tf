@@ -14,6 +14,14 @@ resource "azurerm_resource_group" "to_nuke" {
   location = "swedencentral"
 }
 
+# A free resource inside the resource group to nuke: the test reads it back
+# after the function ran, which fails if the group was deleted.
+resource "azurerm_user_assigned_identity" "to_nuke" {
+  name                = "id-to-nuke-${random_pet.suffix.id}"
+  resource_group_name = azurerm_resource_group.to_nuke.name
+  location            = azurerm_resource_group.to_nuke.location
+}
+
 module "nuke_dry_run" {
   source = "../../"
 
@@ -37,6 +45,7 @@ module "test_execution" {
   function_app_hostname       = module.nuke_dry_run.function_app_default_hostname
   resource_group_name         = module.nuke_dry_run.resource_group_name
   resource_group_to_nuke_name = azurerm_resource_group.to_nuke.name
+  identity_to_nuke_name       = azurerm_user_assigned_identity.to_nuke.name
 
   depends_on = [module.nuke_dry_run]
 }

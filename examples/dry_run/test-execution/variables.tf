@@ -17,3 +17,8 @@ variable "resource_group_to_nuke_name" {
   description = "The resource group that the dry run must not delete"
   type        = string
 }
+
+variable "identity_to_nuke_name" {
+  description = "A user assigned identity inside the resource group that the dry run must not delete"
+  type        = string
+}

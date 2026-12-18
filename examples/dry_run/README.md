@@ -13,8 +13,11 @@ $ terraform plan
 $ terraform apply
 ```
 
-`terraform test` also invokes the function once (`test_mode = true`) and checks that the
-`rg-to-nuke-*` resource group still exists. It needs `python3` on the machine running Terraform.
+`terraform test` also invokes the function once (`test_mode = true`), waits two minutes, then reads
+back a user assigned identity created inside the untagged `rg-to-nuke-*` resource group: the test
+fails if the function deleted that group. It needs `python3` on the machine running Terraform.
+Terraform hides the output of the invocation script because it uses the function master key: read
+`test-execution/invoke_function.log` to see it.
 
 Note that this example may create resources which can cost money (Azure function app, for example). Run terraform destroy when you don't need these resources.
 
@@ -47,6 +50,7 @@ Note that this example may create resources which can cost money (Azure function
 |------|------|
 | [azurerm_resource_group.test](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/resource_group) | resource |
 | [azurerm_resource_group.to_nuke](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/resource_group) | resource |
+| [azurerm_user_assigned_identity.to_nuke](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/user_assigned_identity) | resource |
 | [random_pet.suffix](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/pet) | resource |
 
 ## Inputs

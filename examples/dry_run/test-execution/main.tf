@@ -13,8 +13,11 @@ resource "terraform_data" "invoke_function" {
   }
 }
 
-data "azurerm_resource_group" "to_nuke" {
-  name = var.resource_group_to_nuke_name
+# Reading a resource inside the group fails if the group was deleted, or is
+# being deleted, by the function.
+data "azurerm_user_assigned_identity" "to_nuke" {
+  name                = var.identity_to_nuke_name
+  resource_group_name = var.resource_group_to_nuke_name
 
   depends_on = [terraform_data.invoke_function]
 }
