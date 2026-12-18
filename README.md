@@ -33,9 +33,28 @@ The example above runs at 22:00 UTC from Monday to Friday.
 `exclude_tags` is optional. As in Azure, the tag key is case-insensitive and the tag value is case-sensitive.
 Without it, every resource group except the function's own is deleted.
 
+## Dry run
+
+Set `dry_run = true` to check what the function would delete before letting it delete anything.
+In this mode the function lists the resource groups as usual, then only logs
+`[DRY-RUN] Would delete resource group: <name>` for each one instead of deleting it.
+Switching `dry_run` back to `false` updates the function app settings in place.
+
+```hcl
+module "azure-function-app-nuke" {
+  source = "diodonfrost/function-app-nuke/azure"
+
+  function_app_name   = "my-function-app-name"
+  resource_group_name = "my-resource-group-name"
+  location            = "my-azure-location"
+  dry_run             = true
+}
+```
+
 ## Examples
 
 *   [main](https://github.com/diodonfrost/terraform-azure-function-app-nuke/tree/master/examples/main) - Create an Azure Function that will delete all resource groups from the current subscription except those with the tag {"to_nuke": "false"}.
+*   [dry_run](https://github.com/diodonfrost/terraform-azure-function-app-nuke/tree/master/examples/dry_run) - Deploy the function in dry-run mode: it only logs the resource groups it would delete. The example test invokes the function and checks that nothing was deleted.
 *   [diagnostic_settings](https://github.com/diodonfrost/terraform-azure-function-app-nuke/tree/master/examples/diagnostic_settings) - Send the function app logs to Event Hub, Log Analytics or a storage account through diagnostic settings.
 
 <!-- BEGIN_TF_DOCS -->
@@ -83,6 +102,7 @@ No modules.
 |------|-------------|------|---------|:--------:|
 | <a name="input_application_insights"></a> [application\_insights](#input\_application\_insights) | Configuration for using an existing external Application Insights.<br/>Only the connection string is used: instrumentation\_key is deprecated and ignored,<br/>because Application Insights instrumentation key ingestion is retired. | <pre>object({<br/>    connection_string   = string<br/>    instrumentation_key = optional(string)<br/>  })</pre> | `null` | no |
 | <a name="input_diagnostic_settings"></a> [diagnostic\_settings](#input\_diagnostic\_settings) | Diagnostic settings for the function app | <pre>object({<br/>    name                           = string<br/>    storage_account_id             = optional(string, null)<br/>    log_analytics_id               = optional(string, null)<br/>    log_analytics_destination_type = optional(string, null)<br/>    eventhub_name                  = optional(string, null)<br/>    eventhub_authorization_rule_id = optional(string, null)<br/>    log_categories                 = optional(list(string), ["FunctionAppLogs"])<br/>    enable_metrics                 = optional(bool, false)<br/>  })</pre> | `null` | no |
+| <a name="input_dry_run"></a> [dry\_run](#input\_dry\_run) | Enable dry-run mode. When true, the function only logs the resource groups it would delete, without deleting them. | `bool` | `false` | no |
 | <a name="input_exclude_tags"></a> [exclude\_tags](#input\_exclude\_tags) | Exclude resource groups with this tag. The tag key is case-insensitive and the value is case-sensitive, as in Azure. When null, every resource group except the function's own is deleted. | <pre>object({<br/>    key   = string<br/>    value = string<br/>  })</pre> | `null` | no |
 | <a name="input_function_app_name"></a> [function\_app\_name](#input\_function\_app\_name) | The prefix of the Azure Function App name | `string` | n/a | yes |
 | <a name="input_location"></a> [location](#input\_location) | The location of the Azure resources | `string` | n/a | yes |
@@ -99,6 +119,7 @@ No modules.
 |------|-------------|
 | <a name="output_diagnostic_settings_name"></a> [diagnostic\_settings\_name](#output\_diagnostic\_settings\_name) | The name of the diagnostic setting, or null when diagnostic settings are disabled |
 | <a name="output_diagnostic_settings_target_resource_id"></a> [diagnostic\_settings\_target\_resource\_id](#output\_diagnostic\_settings\_target\_resource\_id) | The ID of the resource monitored by the diagnostic setting, or null when diagnostic settings are disabled |
+| <a name="output_function_app_default_hostname"></a> [function\_app\_default\_hostname](#output\_function\_app\_default\_hostname) | The default hostname of the function app |
 | <a name="output_function_app_id"></a> [function\_app\_id](#output\_function\_app\_id) | The ID of the function app |
 | <a name="output_function_app_name"></a> [function\_app\_name](#output\_function\_app\_name) | The name of the function app |
 | <a name="output_resource_group_name"></a> [resource\_group\_name](#output\_resource\_group\_name) | The name of the resource group |
