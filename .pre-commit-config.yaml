@@ -31,3 +31,11 @@ repos:
     hooks:
       - id: ruff-check
       - id: ruff-format
+  - repo: local
+    hooks:
+      - id: check-versions-tofu
+        name: versions.tf and versions.tofu declare the same providers
+        entry: scripts/check-versions-tofu.sh
+        language: script
+        files: ^versions\.(tf|tofu)$
+        pass_filenames: false

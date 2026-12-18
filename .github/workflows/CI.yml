@@ -70,3 +70,21 @@ jobs:
         run: |
           terraform init -backend=false
           terraform test
+
+  opentofu:
+    name: OpenTofu validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install OpenTofu
+        uses: opentofu/setup-opentofu@v1
+
+      - name: Validate the module with OpenTofu
+        run: |
+          tofu init -backend=false
+          tofu validate
+
+      - name: Check that OpenTofu honours the provider constraints
+        run: grep -A1 'provider "registry.opentofu.org/hashicorp/azurerm"' .terraform.lock.hcl | grep -q 'version *= *"4\.'
