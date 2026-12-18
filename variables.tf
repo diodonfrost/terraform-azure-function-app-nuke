@@ -72,6 +72,7 @@ variable "dry_run" {
   description = "Enable dry-run mode. When true, the function only logs the resource groups it would delete, without deleting them."
   type        = bool
   default     = false
+  nullable    = false
 }
 
 variable "diagnostic_settings" {

@@ -55,3 +55,18 @@ jobs:
 
       - name: Run pytest
         run: pytest
+
+  terraform-test:
+    name: Terraform tests (offline, mocked providers)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Run the mocked Terraform tests
+        run: |
+          terraform init -backend=false
+          terraform test

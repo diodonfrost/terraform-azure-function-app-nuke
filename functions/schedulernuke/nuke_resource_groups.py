@@ -90,13 +90,13 @@ class NukeResourceGroup:
             raise ResourceGroupDeletionError(failures)
 
     @skip_on_dry_run
-    def _delete_resource_group(self, rg_name: str, action: str) -> LROPoller:
+    def _delete_resource_group(self, rg_name: str, action: str) -> Optional[LROPoller]:
         """Request the deletion of a resource group.
 
         :param str rg_name:
             The name of the resource group to delete.
         :param str action:
-            The action description, logged in dry-run mode.
+            The action description, logged by skip_on_dry_run in dry-run mode.
         :return:
             The poller of the deletion, or None in dry-run mode.
         """
