@@ -34,6 +34,7 @@ resource "azurerm_linux_function_app" "this" {
   service_plan_id             = azurerm_service_plan.this.id
   functions_extension_version = "~4"
   zip_deploy_file             = archive_file.this.output_path
+  builtin_logging_enabled     = false
 
   site_config {
     application_insights_connection_string = var.application_insights != null ? var.application_insights.connection_string : null
