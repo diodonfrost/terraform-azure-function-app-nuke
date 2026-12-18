@@ -64,6 +64,7 @@ resource "azurerm_linux_function_app" "this" {
       ScheduleAppSetting             = var.scheduler_ncrontab_expression
       CURRENT_SUBSCRIPTION_ID        = data.azurerm_subscription.current.subscription_id
       CURRENT_RESOURCE_GROUP         = var.resource_group_name
+      DRY_RUN                        = tostring(var.dry_run)
     },
     var.exclude_tags == null ? {} : {
       TAG_KEY   = var.exclude_tags.key

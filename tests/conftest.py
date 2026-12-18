@@ -9,3 +9,9 @@ import pytest
 def resource_client():
     """Return a mocked ResourceManagementClient."""
     return MagicMock()
+
+
+@pytest.fixture(autouse=True)
+def no_dry_run(monkeypatch):
+    """Run every test with dry-run disabled unless the test enables it."""
+    monkeypatch.delenv("DRY_RUN", raising=False)

@@ -7,6 +7,7 @@ from typing import Dict, List, Optional
 from azure.core.polling import LROPoller
 from azure.mgmt.resource import ResourceManagementClient
 
+from .decorators import skip_on_dry_run
 from .filter_rg_by_tags import FilterResourceGroupsByTags
 
 logger = logging.getLogger(__name__)
@@ -73,19 +74,37 @@ class NukeResourceGroup:
                 logger.info("Skipping resource group: %s", rg_name)
                 continue
             try:
-                pollers[rg_name] = self.resource_client.resource_groups.begin_delete(
-                    resource_group_name=rg_name
-                )
-                logger.info("Deleting resource group: %s", rg_name)
+                poller = self._delete_resource_group(rg_name, "delete resource group")
             # One failure must not stop the deletion of the other groups.
             except Exception as err:  # noqa: BLE001
                 logger.error("Failed to delete resource group %s: %s", rg_name, err)
                 failures[rg_name] = err
+                continue
+            # The poller is None in dry-run mode: nothing was deleted.
+            if poller is not None:
+                pollers[rg_name] = poller
 
         self._wait_for_deletions(pollers, failures, deadline)
 
         if failures:
             raise ResourceGroupDeletionError(failures)
+
+    @skip_on_dry_run
+    def _delete_resource_group(self, rg_name: str, action: str) -> LROPoller:
+        """Request the deletion of a resource group.
+
+        :param str rg_name:
+            The name of the resource group to delete.
+        :param str action:
+            The action description, logged in dry-run mode.
+        :return:
+            The poller of the deletion, or None in dry-run mode.
+        """
+        poller = self.resource_client.resource_groups.begin_delete(
+            resource_group_name=rg_name
+        )
+        logger.info("Deleting resource group: %s", rg_name)
+        return poller
 
     @staticmethod
     def _wait_for_deletions(
